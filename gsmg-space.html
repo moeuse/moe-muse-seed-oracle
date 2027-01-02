@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSMG Interactive Space 🦞 — Real Blob Decryptor, Still Locked</title>
+<meta name="description" content="Offline in-browser GSMG tester: private-key/passphrase checks vs prize pubkey and third door, password and XOR-token decryption attempts vs all three Salted__ blobs (EVP-MD5/SHA-256). Verified unsolved 2027-01-02.">
+<meta property="og:title" content="GSMG Interactive Space 🦞 — Real Blob Decryptor, Still Locked">
+<meta property="og:description" content="Offline in-browser GSMG tester: private-key/passphrase checks vs prize pubkey and third door, password and XOR-token decryption attempts vs all three Salted__ blobs (EVP-MD5/SHA-256). Verified unsolved 2027-01-02.">
+<meta property="og:type" content="article"><meta property="og:image" content="https://moeuse.github.io/logo.webp">
+<meta name="twitter:card" content="summary"><link rel="icon" href="logo.webp">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: #f5eedd; background: #07050d; min-height: 100vh; overflow-x: hidden; line-height: 1.75; }
+  video.bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .veil { position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(7,5,13,.55), rgba(7,5,13,.93) 80%); z-index: -1; }
+  main { max-width: 820px; margin: 0 auto; padding: 7vh 24px 10vh; }
+  .hero { text-align: center; }
+  img.logo { width: 168px; height: 168px; border-radius: 50%; border: 3px solid #d4af37; object-fit: cover; box-shadow: 0 0 60px rgba(150,90,255,.45); }
+  h1 { font-size: clamp(1.9rem, 5.6vw, 3.2rem); margin: 26px 0 8px; line-height: 1.2; letter-spacing: .01em; }
+  .byline { color: #cbb8ff; font-style: italic; margin-bottom: 30px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 36px; }
+  .stat { background: rgba(20,14,38,.74); border: 1px solid rgba(212,175,55,.35); border-radius: 14px; padding: 14px 20px; min-width: 118px; backdrop-filter: blur(4px); text-align: center; }
+  .stat b { display: block; font-size: 1.55rem; color: #ffd970; }
+  .stat span { font-size: .82rem; color: #d8cdb4; }
+  h2 { font-size: 1.55rem; margin: 52px 0 16px; color: #ffd970; line-height: 1.3; }
+  h3 { font-size: 1.15rem; margin: 30px 0 10px; color: #e8dcff; }
+  p { font-size: 1.08rem; margin-bottom: 18px; }
+  blockquote { border-left: 3px solid #d4af37; padding: 6px 0 6px 18px; font-style: italic; color: #e8dcff; margin: 26px 0; }
+  blockquote .src { display: block; margin-top: 8px; font-size: .9rem; color: #a99bc4; font-style: normal; }
+  code, .mono { font-family: 'Courier New', monospace; background: rgba(20,14,38,.8); padding: 1px 7px; border-radius: 6px; color: #ffd970; font-size: .95em; word-break: break-all; }
+  .callout { background: rgba(20,14,38,.74); border: 1px solid rgba(212,175,55,.4); border-radius: 16px; padding: 20px 24px; margin: 26px 0; backdrop-filter: blur(4px); }
+  .callout p:last-child { margin-bottom: 0; }
+  ul { margin: 0 0 18px 22px; font-size: 1.05rem; }
+  li { margin-bottom: 8px; }
+  .tablewrap { overflow-x: auto; margin: 22px 0; border-radius: 14px; border: 1px solid rgba(212,175,55,.35); }
+  table { width: 100%; border-collapse: collapse; background: rgba(13,9,26,.86); font-size: .96rem; min-width: 620px; }
+  th, td { padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(212,175,55,.16); }
+  th { color: #ffd970; background: rgba(32,22,58,.9); }
+  td.phase { white-space: nowrap; font-weight: bold; color: #e8dcff; }
+  .done { color: #9be89b; } .running { color: #ffd970; } .ready { color: #cbb8ff; } .queued { color: #a99bc4; }
+  .links { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 34px 0 8px; }
+  a.btn { color: #0b0714; background: linear-gradient(135deg, #ffd970, #d4af37); text-decoration: none; font-weight: bold; padding: 13px 26px; border-radius: 999px; }
+  a.btn.ghost { color: #ffd970; background: rgba(20,14,38,.74); border: 1px solid rgba(212,175,55,.6); }
+  a { color: #ffd970; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 20px 0; }
+  .gallery figure { background: rgba(20,14,38,.74); border: 1px solid rgba(212,175,55,.35); border-radius: 16px; padding: 12px; text-align: center; }
+  .gallery img { width: 100%; border-radius: 10px; display: block; }
+  .gallery figcaption { margin-top: 10px; font-size: .9rem; color: #e8dcff; }
+  .toc { background: rgba(20,14,38,.6); border: 1px solid rgba(212,175,55,.25); border-radius: 14px; padding: 16px 24px; margin: 8px 0 10px; font-size: .98rem; }
+  .toc a { text-decoration: none; } .toc a:hover { text-decoration: underline; }
+  footer { margin-top: 56px; text-align: center; color: #a99bc4; font-size: .92rem; line-height: 1.8; }
+  @media (max-width: 560px) { main { padding: 5vh 16px 8vh; } .stat { min-width: 100px; padding: 11px 14px; } }
+
+  .nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 30px}
+  .nav a{color:#ffd970;text-decoration:none;border:1px solid rgba(212,175,55,.45);background:rgba(20,14,38,.74);padding:8px 16px;border-radius:999px;font-size:.95rem}
+  .tool{background:rgba(20,14,38,.78);border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:22px 24px;margin:26px 0;backdrop-filter:blur(4px)}
+  .tool label{display:block;margin:14px 0 6px;color:#e8dcff}
+  .tool textarea,.tool input[type=text],.tool input[type=password]{width:100%;background:rgba(7,5,13,.85);color:#f5eedd;border:1px solid rgba(212,175,55,.5);border-radius:10px;padding:11px 13px;font-family:'Courier New',monospace;font-size:.98rem}
+  .tool button{color:#0b0714;background:linear-gradient(135deg,#ffd970,#d4af37);border:0;font-weight:bold;padding:11px 22px;border-radius:999px;cursor:pointer;margin:14px 10px 4px 0;font:inherit}
+  .tool button.ghost{color:#ffd970;background:rgba(20,14,38,.85);border:1px solid rgba(212,175,55,.6)}
+  .out{white-space:pre-wrap;word-break:break-all;background:rgba(7,5,13,.88);border:1px solid rgba(212,175,55,.3);border-radius:12px;padding:16px 18px;margin-top:16px;font-family:'Courier New',monospace;font-size:.92rem;line-height:1.65;overflow-x:auto}
+  .warn{border-color:rgba(255,120,120,.6)}
+</style>
+</head><body>
+<video class="bg" autoplay muted loop playsinline src="lobster-oracle.mp4"></video><div class="veil"></div>
+<main>
+<nav class="nav"><a href="/">Home 🦞</a><a href="hunts.html">All hunts 🗺️</a><a href="article.html">Seed Oracle 🔮</a><a href="progress.html">Live Progress 🔴</a><a href="builds.html">Builds 📦</a></nav>
+<div class="hero"><img class="logo" src="logo.webp" alt="Logo 4 · Oracle Orb">
+<h1>GSMG Space 🦞</h1>
+<p class="byline">Real decryption attempts, honest labels — by Moe + 🤍moe.muse · 2 January 2027</p>
+<div class="stats"><div class="stat"><b>1.25660586</b><span>BTC unclaimed</span></div><div class="stat"><b>3</b><span>locked blobs</span></div><div class="stat"><b>18</b><span>decryptions / password</span></div><div class="stat"><b>0</b><span>oracle hits</span></div></div></div>
+
+<div class="callout"><p><b>Plain verdict: no solve.</b> GSMG is verified unsolved/unclaimed (1.25660586 BTC, 2027-01-02) and nothing public opens its final blobs. This page is a real offline tester — BigInt secp256k1, pure-JS SHA-256/MD5/RIPEMD-160, AES-256-CBC decryption and OpenSSL EVP_BytesToKey, all in your browser against the actual published blobs and addresses. No network, no storage, no simulator.</p></div>
+
+<h2>Verification first — checked 2 January 2027</h2>
+<div class="callout"><p><b>Status label: UNSOLVED / UNCLAIMED — verified 2027-01-02.</b> Balance <b>1.25660586 BTC</b> at <code>1GSMG1JC9wtdSwfwApgj2xcmJPAwx7prBe</code>, read from public chain data on 2027-01-02 (UTC).</p></div>
+<ul>
+<li><b>SATSORY chain record</b> (<a href="https://satsory.com/puzzles/301">satsory.com/puzzles/301</a>, fetched 2027-01-02, last synced 2027-01-02 03:31 UTC from mempool.space): “1.25660586 BTC still unclaimed… Not claimed yet.” 140 transactions: 138 incoming (5.00873818 BTC total, mostly the original 5 BTC plus years of dust) and exactly <b>2 outgoing</b> — the creator's own halvings, 2.501854 BTC on 2020-05-11 and 1.25027832 BTC on 2024-04-24. Latest activity is incoming dust (+0.00000706 BTC on 2026-12-31). No solver spend.</li>
+<li><b>@agntn/puzzles record:</b> “Still unsolved”, prize recorded 1.2565988 BTC (dust-level difference from the fresher read above).</li>
+<li><b>writteninbitcoin.com</b> (November 2026): “No claim: the 1.25 BTC output from 24 Apr 2024 is unspent on 25 Nov 2026… Has the GSMG.IO 5 BTC puzzle been solved? No.”</li>
+</ul>
+<p>So the prize is real, still sitting there, and still locked. What follows is why nobody has opened it in nearly eight years.</p>
+
+<h2>What this page can and cannot verify</h2>
+<div class="tool"><p><b>Can verify, exactly:</b> whether a candidate private key or SHA-256 passphrase derives the published prize public key <code>04f4d1bb…33559</code>, the prize address, or the third-door address <code>1NULY7DhzuNvSDtPkFzNo6oRTZQWBqXNE9</code>; whether a password candidate (text / SHA-256-hex / SHA-256-raw) or an XOR-of-token-digests value decrypts any of the three final <code>Salted__</code> blobs under EVP-MD5 or EVP-SHA256, with padding, printable ratio, entropy and a plaintext oracle scan reported.</p>
+<p><b>Cannot verify:</b> that valid padding means a correct password (wrong passwords pass ~1/256 of the time — see the retracted Duality chain); other ciphers, KDFs, iteration counts or password constructions beyond those listed; the 91/570-char SalPhaseIon blocks; the live balance (no network); or any claim that a plaintext “looks like” the answer. Only exact address/pubkey equality, or structured plaintext, counts.</p>
+<p><b>Safety:</b> never type a private key that controls real funds into any web page, including this one. Test puzzle candidates only. Do not send funds to any puzzle address.</p></div>
+
+<h2>Tool 1 — private-key hex &amp; passphrase checker</h2>
+<div class="tool">
+<label for="privkey">Candidate private key (hex, up to 64 chars)</label>
+<input type="text" id="privkey" placeholder="e.g. 0000…0001">
+<button id="privbtn" type="button">Check private key</button>
+<label for="passcand">Passphrase candidate (key = SHA-256 of its UTF-8 bytes)</label>
+<input type="text" id="passcand" placeholder="candidate passphrase">
+<button id="passbtn" type="button">Check passphrase</button>
+<div class="out" id="candout">Compares derived compressed/uncompressed public keys and P2PKH addresses to the prize pubkey/address and the third door.</div>
+</div>
+
+<h2>Tool 2 — password vs the three locked blobs</h2>
+<div class="tool">
+<label for="blobpass">Password candidate</label>
+<input type="text" id="blobpass" placeholder="candidate password">
+<button id="blobbtn" type="button">Test vs all three blobs</button>
+<button type="button" class="ghost" data-preset="causality">Preset: causality</button>
+<button type="button" class="ghost" data-preset="matrixsumlist">Preset: matrixsumlist</button>
+<button type="button" class="ghost" data-preset="salphaseion">Preset: salphaseion</button>
+<button type="button" class="ghost" data-preset="hashthetext">Preset: hashthetext</button>
+<div class="out" id="blobout">Each candidate is tried as text, SHA-256 hex text, and SHA-256 raw bytes, under EVP_BytesToKey MD5 and SHA-256, against the small SalPhaseIon blob, the phase-3.2.2 blob, and the Cosmic Duality blob (18 decryptions). Known-password stages use EVP-SHA256; MD5 is included because the retracted chain used it.</div>
+</div>
+
+<h2>Tool 3 — XOR-of-SHA-256 token chain</h2>
+<div class="tool">
+<label for="tokens">Tokens, comma-separated (order matters)</label>
+<textarea id="tokens" rows="3" placeholder="matrixsumlist, enter, …"></textarea>
+<button id="xorbtn" type="button">XOR and test</button>
+<button id="retractedbtn" type="button" class="ghost">Load retracted 7-token chain</button>
+<div class="out" id="xorout">XORs the SHA-256 digest of each token into 32 raw bytes and uses them as the EVP password against all three blobs, MD5 and SHA-256. The famous chain's EVP-MD5 “success” on Cosmic Duality is a padding accident: our 2,000 random-key control produced 9 valid paddings (expected ~7.8), all pad=1, all noise — exactly what that chain yields.</div>
+</div>
+
+<h2>Self-test</h2>
+<div class="tool">
+<button id="selfbtn" type="button">Run self-test</button>
+<div class="out" id="selfout">Checks SHA-256("causality") against the published phase-2 digest, prize pubkey → prize address, the AES-256 FIPS-197 vector, and two OpenSSL control blobs (EVP-SHA256 and EVP-MD5) made with the openssl CLI under a known non-puzzle password.</div>
+</div>
+<p>Story and evidence: <a href="gsmg.html">GSMG article</a> · <a href="hunts.html">all hunts</a>. Nothing here claims or broadcasts anything. 🦞🤍</p>
+<div class="links">
+<a class="btn" href="gsmg-space.html">Interactive Space 🌀</a>
+<a class="btn ghost" href="hunts.html">All hunts 🗺️</a>
+<a class="btn ghost" href="/">Home 🦞</a>
+<a class="btn ghost" href="article.html">Seed Oracle article 🔮</a>
+<a class="btn ghost" href="progress.html">Live Progress 🔴</a><a class="btn ghost" href="gsmg.html">Article 📖</a>
+<a class="btn ghost" href="https://x.com/0xmoebie">X · @0xmoebie</a>
+<a class="btn ghost" href="https://t.me/oxsamb">Telegram · @oxsamb</a>
+</div>
+<footer>GSMG interactive Space · verified unsolved/unclaimed 2 January 2027 · no solve<br>Real in-browser decryption. Honest odds, no hype. 🦞🤍</footer>
+
+</main><script>
+'use strict';
+/* Shared pure-JS crypto core for Moe hunt Space pages. No network, no storage.
+   SHA-256/512, MD5, RIPEMD-160, AES-256-CBC decrypt, OpenSSL EVP_BytesToKey,
+   PBKDF2-HMAC-SHA512, BIP32, secp256k1 (BigInt), base58check + bech32. */
+const TE = new TextEncoder();
+function utf8(s){ return TE.encode(s); }
+function hex(bytes){ return Array.from(bytes, b=>b.toString(16).padStart(2,'0')).join(''); }
+function unhex(s){ s=String(s).trim().toLowerCase().replace(/^0x/,''); if(s.length%2) s='0'+s;
+  if(!/^[0-9a-f]*$/.test(s)) throw new Error('not hex');
+  const out=new Uint8Array(s.length/2); for(let i=0;i<out.length;i++) out[i]=parseInt(s.substr(i*2,2),16); return out; }
+function concat(...arrs){ let n=0; for(const a of arrs)n+=a.length; const o=new Uint8Array(n); let p=0;
+  for(const a of arrs){o.set(a,p);p+=a.length;} return o; }
+function b64decode(s){ const T='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  s=String(s).replace(/[^A-Za-z0-9+/=]/g,''); const out=[];
+  for(let i=0;i<s.length;i+=4){ const c=[0,1,2,3].map(j=>s[i+j]==='='?0:T.indexOf(s[i+j]));
+    out.push((c[0]<<2)|(c[1]>>4)); if(s[i+2]!=='=')out.push(((c[1]&15)<<4)|(c[2]>>2));
+    if(s[i+3]!=='=')out.push(((c[2]&3)<<6)|c[3]); } return new Uint8Array(out); }
+function primes(n){ const ps=[]; for(let c=2;ps.length<n;c++){ let ok=true;
+  for(const p of ps){ if(p*p>c)break; if(c%p===0){ok=false;break;} } if(ok)ps.push(c); } return ps; }
+function iroot(n,k){ /* floor k-th root of BigInt n>=0 */ if(n<2n)return n;
+  let x=1n<<BigInt(Math.ceil(n.toString(2).length/k)+1); const K=BigInt(k);
+  while(true){ const y=((K-1n)*x + n/(x**(K-1n)))/K; if(y>=x)break; x=y; }
+  while(x**K>n)x-=1n; while((x+1n)**K<=n)x+=1n; return x; }
+
+/* ---------- SHA-256 (constants derived from prime roots, verified by self-test) ---------- */
+const P64=primes(64);
+const K256=P64.map(p=>Number(iroot(BigInt(p)<<96n,3)&0xffffffffn));
+const H256=P64.slice(0,8).map(p=>Number(iroot(BigInt(p)<<64n,2)&0xffffffffn));
+function sha256(msg){ const H=H256.slice(); const bitLen=msg.length*8;
+  const padLen=Math.ceil((msg.length+9)/64)*64; const m=new Uint8Array(padLen); m.set(msg); m[msg.length]=0x80;
+  const dv=new DataView(m.buffer); dv.setUint32(padLen-4, bitLen>>>0); dv.setUint32(padLen-8, Math.floor(bitLen/4294967296));
+  const w=new Uint32Array(64); const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let off=0;off<padLen;off+=64){ for(let i=0;i<16;i++)w[i]=dv.getUint32(off+i*4);
+    for(let i=16;i<64;i++){ const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3);
+      const s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0; }
+    let [a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){ const S1=rr(e,6)^rr(e,11)^rr(e,25), ch=(e&f)^(~e&g);
+      const t1=(h+S1+ch+K256[i]+w[i])>>>0, S0=rr(a,2)^rr(a,13)^rr(a,22), mj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+mj)>>>0; h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0; }
+    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;
+    H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0; }
+  const out=new Uint8Array(32), od=new DataView(out.buffer);
+  H.forEach((v,i)=>od.setUint32(i*4,v)); return out; }
+
+/* ---------- SHA-512 (BigInt, derived constants) ---------- */
+const M64=(1n<<64n)-1n, P80=primes(80);
+const K512=P80.map(p=>iroot(BigInt(p)<<192n,3)&M64);
+const H512=P80.slice(0,8).map(p=>iroot(BigInt(p)<<128n,2)&M64);
+function sha512(msg){ const H=H512.slice(); const bitLen=BigInt(msg.length)*8n;
+  const padLen=Math.ceil((msg.length+17)/128)*128; const m=new Uint8Array(padLen);
+  m.set(msg); m[msg.length]=0x80; const dv=new DataView(m.buffer);
+  dv.setBigUint64(padLen-8, bitLen); const w=new Array(80);
+  const rr=(x,n)=>((x>>BigInt(n))|(x<<BigInt(64-n)))&M64;
+  for(let off=0;off<padLen;off+=128){ for(let i=0;i<16;i++)w[i]=dv.getBigUint64(off+i*8);
+    for(let i=16;i<80;i++){ const s0=rr(w[i-15],1)^rr(w[i-15],8)^(w[i-15]>>7n);
+      const s1=rr(w[i-2],19)^rr(w[i-2],61)^(w[i-2]>>6n);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)&M64; }
+    let [a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<80;i++){ const S1=rr(e,14)^rr(e,18)^rr(e,41), ch=(e&f)^((~e&M64)&g);
+      const t1=(h+S1+ch+K512[i]+w[i])&M64, S0=rr(a,28)^rr(a,34)^rr(a,39), mj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+mj)&M64; h=g;g=f;f=e;e=(d+t1)&M64;d=c;c=b;b=a;a=(t1+t2)&M64; }
+    H[0]=(H[0]+a)&M64;H[1]=(H[1]+b)&M64;H[2]=(H[2]+c)&M64;H[3]=(H[3]+d)&M64;
+    H[4]=(H[4]+e)&M64;H[5]=(H[5]+f)&M64;H[6]=(H[6]+g)&M64;H[7]=(H[7]+h)&M64; }
+  const out=new Uint8Array(64), od=new DataView(out.buffer);
+  H.forEach((v,i)=>od.setBigUint64(i*8,v)); return out; }
+function hmacSha512(key,msg){ if(key.length>128)key=sha512(key);
+  const ip=new Uint8Array(128), op=new Uint8Array(128);
+  for(let i=0;i<128;i++){ const kb=i<key.length?key[i]:0; ip[i]=kb^0x36; op[i]=kb^0x5c; }
+  return sha512(concat(op, sha512(concat(ip,msg)))); }
+function pbkdf2Sha512(password,salt,iters,dkLen){ const out=[]; let produced=0, block=1;
+  while(produced<dkLen){ const be=new Uint8Array(4); new DataView(be.buffer).setUint32(0,block);
+    let u=hmacSha512(password, concat(salt,be)); const t=Uint8Array.from(u);
+    for(let i=1;i<iters;i++){ u=hmacSha512(password,u); for(let j=0;j<64;j++)t[j]^=u[j]; }
+    out.push(t); produced+=64; block++; }
+  return concat(...out).slice(0,dkLen); }
+
+/* ---------- MD5 ---------- */
+function md5(msg){ const S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+  4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  const K=Array.from({length:64},(_,i)=>Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0);
+  const bitLen=msg.length*8, padLen=Math.ceil((msg.length+9)/64)*64, m=new Uint8Array(padLen);
+  m.set(msg); m[msg.length]=0x80; const dv=new DataView(m.buffer);
+  dv.setUint32(padLen-8, bitLen>>>0, true); dv.setUint32(padLen-4, Math.floor(bitLen/4294967296), true);
+  let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+  for(let off=0;off<padLen;off+=64){ const M=[]; for(let i=0;i<16;i++)M.push(dv.getUint32(off+i*4,true));
+    let A=a0,B=b0,C=c0,D=d0;
+    for(let i=0;i<64;i++){ let F,g;
+      if(i<16){F=(B&C)|(~B&D);g=i;} else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16;}
+      else if(i<48){F=B^C^D;g=(3*i+5)%16;} else {F=C^(B|~D);g=(7*i)%16;}
+      const tmp=D; D=C; C=B;
+      const sum=(A+F+K[i]+M[g])>>>0, s=S[i];
+      B=(B+(((sum<<s)|(sum>>>(32-s)))>>>0))>>>0; A=tmp; }
+    a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0; }
+  const out=new Uint8Array(16), od=new DataView(out.buffer);
+  [a0,b0,c0,d0].forEach((v,i)=>od.setUint32(i*4,v,true)); return out; }
+
+/* ---------- RIPEMD-160 ---------- */
+function ripemd160(msg){ const RL=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,7,4,13,1,10,6,15,3,12,0,9,5,2,14,11,8,
+  3,10,14,4,9,15,8,1,2,7,0,6,13,11,5,12,1,9,11,10,0,8,12,4,13,3,7,15,14,5,6,2,4,0,5,9,7,12,2,10,14,1,3,8,11,6,15,13];
+  const RR=[5,14,7,0,9,2,11,4,13,6,15,8,1,10,3,12,6,11,3,7,0,13,5,10,14,15,8,12,4,9,1,2,
+  15,5,1,3,7,14,6,9,11,8,12,2,10,0,4,13,8,6,4,1,3,11,15,0,5,12,2,13,9,7,10,14,12,15,10,4,1,5,8,7,6,2,13,14,0,3,9,11];
+  const SL=[11,14,15,12,5,8,7,9,11,13,14,15,6,7,9,8,7,6,8,13,11,9,7,15,7,12,15,9,11,7,13,12,
+  11,13,6,7,14,9,13,15,14,8,13,6,5,12,7,5,11,12,14,15,14,15,9,8,9,14,5,6,8,6,5,12,9,15,5,11,6,8,13,12,5,12,13,14,11,8,5,6];
+  const SR=[8,9,9,11,13,15,15,5,7,7,8,11,14,14,12,6,9,13,15,7,12,8,9,11,7,7,12,7,6,15,13,11,
+  9,7,15,11,8,6,6,14,12,13,5,14,13,13,7,5,15,5,8,11,14,14,6,14,6,9,12,9,12,5,15,8,8,5,12,9,12,5,14,6,8,13,6,5,15,13,11,11];
+  const KL=[0x00000000,0x5a827999,0x6ed9eba1,0x8f1bbcdc,0xa953fd4e];
+  const KR=[0x50a28be6,0x5c4dd124,0x6d703ef3,0x7a6d76e9,0x00000000];
+  const f=(j,x,y,z)=> j<16 ? x^y^z : j<32 ? (x&y)|(~x&z) : j<48 ? (x|~y)^z : j<64 ? (x&z)|(y&~z) : x^(y|~z);
+  const rol=(x,n)=>((x<<n)|(x>>>(32-n)))>>>0;
+  const bitLen=msg.length*8, padLen=Math.ceil((msg.length+9)/64)*64, m=new Uint8Array(padLen);
+  m.set(msg); m[msg.length]=0x80; const dv=new DataView(m.buffer);
+  dv.setUint32(padLen-8, bitLen>>>0, true); dv.setUint32(padLen-4, Math.floor(bitLen/4294967296), true);
+  let h0=0x67452301,h1=0xefcdab89,h2=0x98badcfe,h3=0x10325476,h4=0xc3d2e1f0;
+  for(let off=0;off<padLen;off+=64){ const X=[]; for(let i=0;i<16;i++)X.push(dv.getUint32(off+i*4,true));
+    let al=h0,bl=h1,cl=h2,dl=h3,el=h4, ar=h0,br=h1,cr=h2,dr=h3,er=h4;
+    for(let j=0;j<80;j++){ const rnd=(j/16)|0;
+      let t=(rol((al+f(j,bl,cl,dl)+X[RL[j]]+KL[rnd])>>>0, SL[j])+el)>>>0;
+      al=el;el=dl;dl=rol(cl,10);cl=bl;bl=t;
+      t=(rol((ar+f(79-j,br,cr,dr)+X[RR[j]]+KR[rnd])>>>0, SR[j])+er)>>>0;
+      ar=er;er=dr;dr=rol(cr,10);cr=br;br=t; }
+    const t=(h1+cl+dr)>>>0; h1=(h2+dl+er)>>>0; h2=(h3+el+ar)>>>0; h3=(h4+al+br)>>>0; h4=(h0+bl+cr)>>>0; h0=t; }
+  const out=new Uint8Array(20), od=new DataView(out.buffer);
+  [h0,h1,h2,h3,h4].forEach((v,i)=>od.setUint32(i*4,v,true)); return out; }
+function hash160(b){ return ripemd160(sha256(b)); }
+
+/* ---------- AES-256 decrypt ---------- */
+const GF_EXP=new Uint8Array(512), GF_LOG=new Uint8Array(256);
+(function(){ let x=1; for(let i=0;i<255;i++){ GF_EXP[i]=x; GF_LOG[x]=i;
+  x^=((x<<1)&0xff)^((x&0x80)?0x1b:0); x&=0xff; x^=GF_EXP[i]; /* multiply by 3 = x*2 ^ x, redo cleanly below */ }
+  /* rebuild with generator 3 properly */
+  x=1; for(let i=0;i<255;i++){ GF_EXP[i]=x; GF_LOG[x]=i;
+    let x2=((x<<1)&0xff)^((x&0x80)?0x1b:0); x=(x2^x)&0xff; }
+  for(let i=255;i<512;i++)GF_EXP[i]=GF_EXP[i-255]; })();
+function gmul(a,b){ return (a&&b)?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0; }
+const SBOX=new Uint8Array(256), INV_SBOX=new Uint8Array(256);
+(function(){ for(let i=0;i<256;i++){ const inv=i?GF_EXP[255-GF_LOG[i]]:0;
+    let s=inv; for(let r=1;r<=4;r++)s^=((inv<<r)|(inv>>(8-r)))&0xff; s=(s^0x63)&0xff;
+    SBOX[i]=s; INV_SBOX[s]=i; } })();
+function aes256DecryptBlock(block,key){ const Nk=8,Nr=14; const w=new Uint8Array(16*(Nr+1)); w.set(key);
+  const rcon=[1,2,4,8,16,32,64];
+  for(let i=Nk;i<4*(Nr+1);i++){ let t=[w[(i-1)*4],w[(i-1)*4+1],w[(i-1)*4+2],w[(i-1)*4+3]];
+    if(i%Nk===0){ t=[SBOX[t[1]]^rcon[i/Nk-1],SBOX[t[2]],SBOX[t[3]],SBOX[t[0]]]; }
+    else if(i%Nk===4){ t=t.map(v=>SBOX[v]); }
+    for(let j=0;j<4;j++)w[i*4+j]=w[(i-Nk)*4+j]^t[j]; }
+  const s=Uint8Array.from(block);
+  const addRK=r=>{ for(let i=0;i<16;i++)s[i]^=w[r*16+i]; };
+  const invShift=()=>{ const t=Uint8Array.from(s);
+    for(let r=0;r<4;r++)for(let c=0;c<4;c++)s[c*4+r]=t[((c-r+4)%4)*4+r]; };
+  const invSub=()=>{ for(let i=0;i<16;i++)s[i]=INV_SBOX[s[i]]; };
+  const invMix=()=>{ for(let c=0;c<4;c++){ const a=[s[c*4],s[c*4+1],s[c*4+2],s[c*4+3]];
+    s[c*4]  =gmul(a[0],14)^gmul(a[1],11)^gmul(a[2],13)^gmul(a[3],9);
+    s[c*4+1]=gmul(a[0],9)^gmul(a[1],14)^gmul(a[2],11)^gmul(a[3],13);
+    s[c*4+2]=gmul(a[0],13)^gmul(a[1],9)^gmul(a[2],14)^gmul(a[3],11);
+    s[c*4+3]=gmul(a[0],11)^gmul(a[1],13)^gmul(a[2],9)^gmul(a[3],14); } };
+  addRK(Nr);
+  for(let r=Nr-1;r>=1;r--){ invShift(); invSub(); addRK(r); invMix(); }
+  invShift(); invSub(); addRK(0); return s; }
+function aes256CbcDecrypt(ct,key,iv){ const out=new Uint8Array(ct.length); let prev=iv;
+  for(let off=0;off<ct.length;off+=16){ const blk=ct.slice(off,off+16);
+    const dec=aes256DecryptBlock(blk,key);
+    for(let i=0;i<16;i++)out[off+i]=dec[i]^prev[i]; prev=blk; } return out; }
+function evpBytesToKey(password,salt,digest){ /* OpenSSL EVP_BytesToKey, count=1, key32+iv16 */
+  const H=digest==='md5'?md5:sha256; let out=new Uint8Array(0), prev=new Uint8Array(0);
+  while(out.length<48){ prev=H(concat(prev,password,salt)); out=concat(out,prev); }
+  return {key:out.slice(0,32), iv:out.slice(32,48)}; }
+function opensslDecrypt(blobB64,passwordBytes,digest){
+  const raw=b64decode(blobB64);
+  if(hex(raw.slice(0,8))!==hex(utf8('Salted__'))) throw new Error('missing Salted__ header');
+  const salt=raw.slice(8,16), ct=raw.slice(16);
+  const {key,iv}=evpBytesToKey(passwordBytes,salt,digest);
+  const pt=aes256CbcDecrypt(ct,key,iv);
+  const pad=pt[pt.length-1]; let padOk=pad>=1&&pad<=16;
+  if(padOk)for(let i=pt.length-pad;i<pt.length;i++)if(pt[i]!==pad)padOk=false;
+  return {saltHex:hex(salt), ctLen:ct.length, keyHex:hex(key), ivHex:hex(iv),
+    padOk, pad:padOk?pad:null, plaintext:padOk?pt.slice(0,pt.length-pad):pt, rawPlaintext:pt}; }
+function byteStats(bytes){ let printable=0; const freq=new Array(256).fill(0);
+  for(const b of bytes){ freq[b]++; if(b===9||b===10||b===13||(b>=32&&b<127))printable++; }
+  let ent=0; for(const c of freq)if(c){ const p=c/bytes.length; ent-=p*Math.log2(p); }
+  return {printableRatio:bytes.length?printable/bytes.length:0, entropy:ent,
+    distinct:freq.filter(c=>c>0).length}; }
+function asciiPreview(bytes,max){ max=max||240; let s='';
+  for(const b of bytes.slice(0,max))s+=(b===10?'\n':(b>=32&&b<127)?String.fromCharCode(b):'.');
+  return s; }
+
+/* ---------- secp256k1 + addresses ---------- */
+const FP=0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
+const FN=0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+const GX=0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n;
+const GY=0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n;
+function modPow(base,exp,mod){ let r=1n; base%=mod;
+  while(exp>0n){ if(exp&1n)r=r*base%mod; base=base*base%mod; exp>>=1n; } return r; }
+function pointAdd(p,q){ if(!p)return q; if(!q)return p;
+  const [x1,y1]=p,[x2,y2]=q; let lam;
+  if(x1===x2){ if((y1+y2)%FP===0n)return null;
+    lam=(3n*x1*x1%FP)*modPow(2n*y1%FP,FP-2n,FP)%FP; }
+  else lam=((y2-y1)%FP+FP)%FP*modPow(((x2-x1)%FP+FP)%FP,FP-2n,FP)%FP;
+  const x3=((lam*lam-x1-x2)%FP+FP)%FP;
+  const y3=((lam*((x1-x3)%FP)-y1)%FP+FP)%FP; return [x3,y3]; }
+function pointMul(k,point){ let r=null, add=point||[GX,GY]; k=((k%FN)+FN)%FN;
+  while(k>0n){ if(k&1n)r=pointAdd(r,add); add=pointAdd(add,add); k>>=1n; } return r; }
+function bigTo32(n){ return unhex(n.toString(16).padStart(64,'0')); }
+function privToPub(privBig,compressed){ const [x,y]=pointMul(privBig);
+  if(compressed)return concat(new Uint8Array([0x02|Number(y&1n)]), bigTo32(x));
+  return concat(new Uint8Array([0x04]), bigTo32(x), bigTo32(y)); }
+const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function b58check(payload){ const chk=sha256(sha256(payload)).slice(0,4);
+  const full=concat(payload,chk); let n=0n; for(const b of full)n=n*256n+BigInt(b);
+  let s=''; while(n>0n){ s=B58[Number(n%58n)]+s; n/=58n; }
+  let pad=0; while(pad<full.length&&full[pad]===0)pad++; return '1'.repeat(pad)+s; }
+function p2pkh(pub){ return b58check(concat(new Uint8Array([0]),hash160(pub))); }
+function p2shP2wpkh(pub){ return b58check(concat(new Uint8Array([5]),
+  hash160(concat(new Uint8Array([0,20]),hash160(pub))))); }
+const BECH='qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+function bech32P2wpkh(pub){ const prog=hash160(pub);
+  const data=[0]; let acc=0,bits=0;
+  for(const b of prog){ acc=(acc<<8)|b; bits+=8;
+    while(bits>=5){ bits-=5; data.push((acc>>bits)&31); } }
+  if(bits>0)data.push((acc<<(5-bits))&31);
+  const hrp='bc', vals=[];
+  for(const c of hrp)vals.push(c.charCodeAt(0)>>5); vals.push(0);
+  for(const c of hrp)vals.push(c.charCodeAt(0)&31);
+  const GEN=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3];
+  let chk=1; for(const v of vals.concat(data,[0,0,0,0,0,0])){ const b=chk>>25;
+    chk=((chk&0x1ffffff)<<5)^v; for(let i=0;i<5;i++)if((b>>i)&1)chk^=GEN[i]; }
+  chk^=1; const cs=[]; for(let i=0;i<6;i++)cs.push((chk>>(5*(5-i)))&31);
+  return 'bc1'+data.concat(cs).map(d=>BECH[d]).join(''); }
+function addressesForPriv(privBig){ const pc=privToPub(privBig,true), pu=privToPub(privBig,false);
+  return {pubCompressed:hex(pc), pubUncompressed:hex(pu),
+    p2pkhCompressed:p2pkh(pc), p2pkhUncompressed:p2pkh(pu),
+    p2shP2wpkh:p2shP2wpkh(pc), p2wpkh:bech32P2wpkh(pc)}; }
+function parsePrivHex(s){ s=String(s).trim().toLowerCase().replace(/^0x/,'').replace(/\s+/g,'');
+  if(!/^[0-9a-f]{1,64}$/.test(s))throw new Error('Enter 1-64 hex characters (a 256-bit private key is 64).');
+  const k=BigInt('0x'+s); if(k===0n||k>=FN)throw new Error('Private key out of range (must be 1 .. n-1).');
+  return k; }
+
+/* ---------- BIP32 / seeds ---------- */
+function bip32Master(seed){ const I=hmacSha512(utf8('Bitcoin seed'),seed);
+  return {priv:BigInt('0x'+hex(I.slice(0,32))), chain:I.slice(32)}; }
+function bip32Child(node,index){ let data; const be=new Uint8Array(4);
+  new DataView(be.buffer).setUint32(0,index);
+  if(index>=0x80000000)data=concat(new Uint8Array([0]),bigTo32(node.priv),be);
+  else data=concat(privToPub(node.priv,true),be);
+  const I=hmacSha512(node.chain,data);
+  return {priv:(BigInt('0x'+hex(I.slice(0,32)))+node.priv)%FN, chain:I.slice(32)}; }
+function bip32Derive(seed,path){ let node=bip32Master(seed);
+  for(const part of path.replace(/^m\//,'').split('/')){
+    const hard=part.endsWith("'"); const idx=parseInt(part,10)+(hard?0x80000000:0);
+    node=bip32Child(node,idx); } return node.priv; }
+function normalizePhrase(s){ return String(s).normalize('NFKD').toLowerCase().trim().replace(/\s+/g,' '); }
+function bip39Seed(phrase,passphrase){ return pbkdf2Sha512(utf8(normalizePhrase(phrase)),
+  utf8('mnemonic'+(passphrase||'')),2048,64); }
+function electrumSeed(phrase){ return pbkdf2Sha512(utf8(normalizePhrase(phrase)),
+  utf8('electrum'),2048,64); }
+function electrumVersion(phrase){ return hex(hmacSha512(utf8('Seed version'),
+  utf8(normalizePhrase(phrase)))).slice(0,3); }
+
+async function pbkdf2Sha512Async(password,salt,iters,dkLen){
+  try{ if(typeof crypto!=='undefined'&&crypto.subtle){
+    const key=await crypto.subtle.importKey('raw',password,'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:iters,hash:'SHA-512'},key,dkLen*8);
+    return new Uint8Array(bits); } }catch(e){ /* fall through to pure JS */ }
+  return pbkdf2Sha512(password,salt,iters,dkLen); }
+async function bip39SeedAsync(phrase,passphrase){ return pbkdf2Sha512Async(utf8(normalizePhrase(phrase)),
+  utf8('mnemonic'+(passphrase||'')),2048,64); }
+async function electrumSeedAsync(phrase){ return pbkdf2Sha512Async(utf8(normalizePhrase(phrase)),
+  utf8('electrum'),2048,64); }
+if(typeof module!=='undefined'&&module.exports){ module.exports={utf8,hex,unhex,concat,b64decode,
+  sha256,sha512,md5,ripemd160,hash160,hmacSha512,pbkdf2Sha512,aes256DecryptBlock,
+  opensslDecrypt,byteStats,asciiPreview,pointMul,privToPub,addressesForPriv,parsePrivHex,
+  bip32Derive,bip39Seed,electrumSeed,bip39SeedAsync,electrumSeedAsync,pbkdf2Sha512Async,electrumVersion,normalizePhrase,bech32P2wpkh,p2pkh}; }
+
+
+if(typeof document!=='undefined'){
+const PRIZE='1GSMG1JC9wtdSwfwApgj2xcmJPAwx7prBe';
+const PRIZE_PUB='04f4d1bbd91e65e2a019566a17574e97dae908b784b388891848007e4f55d5a4649c73d25fc5ed8fd7227cab0be4e576c0c6404db5aa546286563e4be12bf33559';
+const THIRD='1NULY7DhzuNvSDtPkFzNo6oRTZQWBqXNE9';
+const BLOBS=[
+ ['Small SalPhaseIon blob (80 ct, salt 3ab585348552415d)','U2FsdGVkX186tYU0hVJBXXUnBUO7C0+X4KUWnWkCvoZSxbRD3wNsGWVHefvdrd9zQvX0t8v3jPB4okpspxebRi6sE1BMl5HI8Rku+KejUqTvdWOX6nQjSpepXwGuN/jJ'],
+ ['Phase 3.2.2 blob (80 ct, salt b45a5e3d827593ca)','U2FsdGVkX1+0Wl49gnWTyiimluu7V3+vl7st0gUt9sWDzNLxDmlPMsDSiuW2a46zgKlIi8aaqY5gpJPPEzW1n9n3/26qs4zstWtPKF8Zs/BTNN4IiEh4qu18mdC0NAv4'],
+ ['Cosmic Duality blob (1328 ct, salt 2d3f6fe06dc950e6)','U2FsdGVkX18tP2/gbclQ5tNZuD4shoV3axuUd8J8aycGCAMoYfhZK0JecHTDpTFedGJh4SJIP66qRtXvo7PTpvsIjwO8prLiC/sNHthxiGMuqIrKoO224rOisFJZgARic7PaJPne4nab8XCFuV3NbfxGX2BUjNkef5hg7nsoadZx08dNyU2b6eiciWiUvu7DSATSFO7IFBiAMz7dDqIETKuGlTAP4EmMQUZrQNtfbJsURATW6V5VSbtZB5RFk0O+IymhstzrQHsU0Bugjv2nndmOEhCxGi/lqK2rLNdOOLutYGnA6RDDbFJUattggELh2SZx+SBpCdbSGjxOap27l9FOyl02r0HU6UxFdcsbfZ1utTqVEyNs91emQxtpgt+6BPZisil74Jv4EmrpRDC3ufnkmWwR8NfqVPIKhUiGDu5QflYjczT6DrA9vLQZu3kok+/ZurtRYnqqsj49UhwEF9GfUfl7uQYm0UunatW43C3Z1tyFRGAzAHQUFS6jRCd+vZGyoTlOsThjXDDCSAwoX2M+yM+oaEQoVvDwVkIqRhfDNuBmEfi+HpXuJLPBS1PbUjrgoG/Uv7o8IeyST4HBv8+5KLx7IKQS8f1kPZ2YUME+8XJx0caFYs+JS2Jdm0ojJm3JJEcYXdKEzOQvRzi4k+6dNlJ05TRZNTJvn0fPG5cM80aQb/ckUHsLsw9a4WzhHsrzBQRTIhog9sTm+k+LkXzIJiFfSzRgf250pbviFGoQaIFl1CTQPT2w29DLP9006bSiliywwnxXOor03Hn+7MJL27YxeaGQn0sFGgP5X0X4jm3vEBkWvtF4PZl0bXWZLvVL/zTn87+2Zi/u7LA6y6b2yt7YVMkpheeOL0japXaiAf3bSPeUPGz/eu8ZX/NnO3259hG1XwoEVcGdDBV0Nh0A4/phPCR0x5BG04U0OeWAT/5Udc/gGM0TT2FrEzs/AJKtmsnj31OSsqWb9wD+CoduYY2JrkzJYihE3ZcgcvqqffZXqxQkaI/83ro6JZ4Pubml0PUnAnkdmnBCpbClbZMzmo3ELZ0EQwsvkJFDMQmiRhda4nBooUW7zXOIb7WxbE9THrt3cdZP5uAgVfgguUNE4fZMN8ATEDhdSsLklJe2GvihKuZVA6uuSkWAsK6uMGo76xpPwYs3eUdLjtANS83a6/F/fhkX1GXs7zbQjh+Inzk8jhEdEogl9jPs/oDjKjbkUpFlsCWwAZGoeKlmX7c4OGuD5c+FEH+2nYHvYl8y1E/K5SDt9Uocio8XuxbDZOzhw7LMSGkD1MZxpDzsCZY1emkSNd88NFj+9U8VssIDDVMYwKMsHKfjc0x5OlzQ1f6ST0xCkwydDHHGRKKxFC4y6H6fV9sgf9OPK/65z94Rx72+mfvTyizShjxYSRplsH9otU4parl8roD0KsVTfXZoYrYXzK6cXBn1BO/OEqWlu++Dd9MiGaUGKd22fXERqNWoRAKlNn2b6EehD2D8WaAoliPURjkB0Lb/FpP9unI93Twg6NxBXAj734nctukRb3kE08RydJV70eJsvEftF5hbED4HacGx9pzisaSz6t9AKiuSoF6uoCtlTIYatyfZkQA4wg50hAJqTynOQ09ArRHEchtB/7uvWZSBGJ7+zlzRGKx99P3oDZD+Y5D8bmUs3PV6FnAp+IRSlnsQ6hChkwBoQUcngcfGSkBRvmGjsGercCetRRwBOfh9fbX2ruw4mzRYrGnz9eBtepkJXDRjD6yvhNfQMCSkm6l9zMWxKvFbv5g2ae2SLrEt/x3MP2/G']];
+const $=id=>document.getElementById(id);
+function show(id,text){ $(id).textContent=text; }
+function oracleScan(bytes){ const s=asciiPreview(bytes,bytes.length);
+  const hits=[]; if(s.includes(PRIZE))hits.push('prize address string');
+  if(s.includes(THIRD))hits.push('third-door address string');
+  if(s.includes('Salted__'))hits.push('Salted__'); if(s.includes('U2FsdGVk'))hits.push('U2FsdGVk');
+  return hits; }
+function blobReport(passwordBytes,label){ const lines=[label];
+  for(const [name,blob] of BLOBS){ for(const digest of ['sha256','md5']){
+    const r=opensslDecrypt(blob,passwordBytes,digest); const st=byteStats(r.plaintext);
+    const hits=r.padOk?oracleScan(r.plaintext):[];
+    lines.push(name+' | EVP-'+digest.toUpperCase()+' | padding '+(r.padOk?('VALID pad='+r.pad):'invalid')
+      +' | printable '+(st.printableRatio*100).toFixed(1)+'% | entropy '+st.entropy.toFixed(2)+' bits/byte'
+      +' | oracle: '+(hits.length?hits.join(', '):'none'));
+    if(r.padOk)lines.push('  plaintext sha256: '+hex(sha256(r.plaintext))+'\n  preview: '+asciiPreview(r.plaintext,160).replace(/\n/g,'\\n'));
+  } }
+  lines.push('','Reminder: valid padding alone proves nothing — a wrong password passes ~1/256 of the time and yields random-looking bytes. A real opening should show structure (readable text, a nested Salted__ blob, or key material deriving a known address).');
+  return lines.join('\n'); }
+function keyReport(label,priv){ const a=addressesForPriv(priv);
+  const pubMatch=a.pubUncompressed===PRIZE_PUB;
+  const lines=[label,'compressed pubkey:   '+a.pubCompressed,'uncompressed pubkey: '+a.pubUncompressed,
+   'prize pubkey match:  '+(pubMatch?'*** YES — THIS IS THE PRIZE KEY ***':'no'),
+   'P2PKH compressed:    '+a.p2pkhCompressed+(a.p2pkhCompressed===PRIZE?'  *** PRIZE ADDRESS ***':'')+(a.p2pkhCompressed===THIRD?'  *** THIRD DOOR ***':''),
+   'P2PKH uncompressed:  '+a.p2pkhUncompressed+(a.p2pkhUncompressed===PRIZE?'  *** PRIZE ADDRESS ***':'')+(a.p2pkhUncompressed===THIRD?'  *** THIRD DOOR ***':''),
+   'P2WPKH:              '+a.p2wpkh,'P2SH-P2WPKH:         '+a.p2shP2wpkh];
+  lines.push('Verdict: '+((pubMatch||a.p2pkhCompressed===PRIZE||a.p2pkhUncompressed===PRIZE)?'MATCHES THE PRIZE. Stop and verify independently.':(a.p2pkhCompressed===THIRD||a.p2pkhUncompressed===THIRD)?'MATCHES THE THIRD DOOR.':'no match vs prize pubkey/address or third door.'));
+  return lines.join('\n'); }
+$('privbtn').onclick=()=>{ try{ show('candout',keyReport('Candidate private key (hex):',parsePrivHex($('privkey').value))); }
+  catch(e){ show('candout','Error: '+e.message); } };
+$('passbtn').onclick=()=>{ const t=$('passcand').value; if(!t){ show('candout','Enter a passphrase candidate first.'); return; }
+  const d=sha256(utf8(t)); const k=BigInt('0x'+hex(d));
+  if(k===0n||k>=FN){ show('candout','SHA-256 digest out of key range (astronomically unlikely).'); return; }
+  show('candout','SHA-256(UTF-8 passphrase) = '+hex(d)+'\n'+keyReport('Brainwallet key = that digest:',k)); };
+$('blobbtn').onclick=()=>{ const t=$('blobpass').value; if(!t){ show('blobout','Enter a password candidate first.'); return; }
+  const forms=[['text (UTF-8 bytes)',utf8(t)],['SHA-256 hex (text)',utf8(hex(sha256(utf8(t))))],
+    ['SHA-256 raw (32 bytes)',sha256(utf8(t))]];
+  show('blobout',forms.map(([n,b])=>blobReport(b,'Password form: '+n)).join('\n\n')); };
+document.querySelectorAll('[data-preset]').forEach(btn=>{ btn.onclick=()=>{ $('blobpass').value=btn.dataset.preset;
+  show('blobout','Preset loaded: '+btn.dataset.preset+' — press “Test vs all three blobs”. (Stage answers like this were already in our 30,836-decryption battery: no oracle hit.)'); }; });
+$('xorbtn').onclick=()=>{ const toks=$('tokens').value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
+  if(!toks.length){ show('xorout','Enter at least one token.'); return; }
+  let x=new Uint8Array(32); for(const t of toks){ const d=sha256(utf8(t)); for(let i=0;i<32;i++)x[i]^=d[i]; }
+  show('xorout','Tokens ('+toks.length+'): '+toks.join(', ')+'\nXOR of SHA-256 digests = '+hex(x)+'\n\n'
+    +blobReport(x,'That 32-byte value as raw EVP password:')); };
+$('retractedbtn').onclick=()=>{ $('tokens').value='matrixsumlist, enter, lastwordsbeforearchichoice, thispassword, matrixsumlist, yourlastcommand, secondanswer';
+  show('xorout','Loaded the retracted 7-token chain. Press “XOR and test” — expect EVP-MD5 valid padding (pad=1) on Cosmic Duality with ~40% printable, ~7.87 bits/byte entropy: the demonstrated padding accident, not a solution.'); };
+$('selfbtn').onclick=()=>{ const lines=[]; const ok=(n,c)=>lines.push((c?'PASS ':'FAIL ')+n);
+  ok('SHA-256("causality") = eb3efb51…07e5bf (phase-2 password digest)',
+    hex(sha256(utf8('causality')))==='eb3efb5151e6255994711fe8f2264427ceeebf88109e1d7fad5b0a8b6d07e5bf');
+  ok('published prize pubkey -> prize address',p2pkh(unhex(PRIZE_PUB))===PRIZE);
+  ok('AES-256 FIPS-197 decrypt vector',
+    hex(aes256DecryptBlock(unhex('8ea2b7ca516745bfeafc49904b496089'),
+      unhex('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f')))==='00112233445566778899aabbccddeeff');
+  for(const [digest,blob] of [['sha256','U2FsdGVkX18BI0VniavN781L23/tmeJq+BIgWy0egNBvsHdYLBzLzOBl/XFkqf6j9z4WmZHzVkdNAvQ8kmvGo26Th/8ohhONdQpWmox9XRI='],
+      ['md5','U2FsdGVkX18BI0VniavN7zCvm+66wo3uikkqvtGSXHkObeUtTvkTlPb9R5Gs5hMKnT0RZrqTunv/kAeET7+fAAunfRcgXgFIueS2edvRLI8=']]){
+    const r=opensslDecrypt(blob,utf8('control-password-not-a-puzzle-password'),digest);
+    ok('OpenSSL control blob, EVP-'+digest.toUpperCase()+' (made with openssl CLI, known password)',
+      r.padOk&&asciiPreview(r.plaintext,200)==='control plaintext: the oracle tells the truth. 0123456789'); }
+  show('selfout',lines.join('\n')+'\n\nIf every line says PASS, the hash, curve, AES and EVP code on this page is behaving exactly as the reference tools do.'); };
+}
+
+</script></body></html>

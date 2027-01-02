@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aoi Interactive Space 🌀 — Candidate Tester, No Solve</title>
+<meta name="description" content="Standalone Aoi Quizchain candidate tester: real MD5-BIP39-BIP44 in browser, variant generator, SHA-256 variants labelled non-verifying. No solve claimed.">
+<meta property="og:title" content="Aoi Interactive Space 🌀 — Candidate Tester, No Solve">
+<meta property="og:description" content="Standalone Aoi Quizchain candidate tester: real MD5-BIP39-BIP44 in browser, variant generator, SHA-256 variants labelled non-verifying. No solve claimed.">
+<meta property="og:type" content="article"><meta property="og:image" content="https://moeuse.github.io/logo.webp">
+<meta name="twitter:card" content="summary"><link rel="icon" href="logo.webp">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: #f5eedd; background: #07050d; min-height: 100vh; overflow-x: hidden; line-height: 1.75; }
+  video.bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .veil { position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(7,5,13,.55), rgba(7,5,13,.93) 80%); z-index: -1; }
+  main { max-width: 820px; margin: 0 auto; padding: 7vh 24px 10vh; }
+  .hero { text-align: center; }
+  img.logo { width: 168px; height: 168px; border-radius: 50%; border: 3px solid #d4af37; object-fit: cover; box-shadow: 0 0 60px rgba(150,90,255,.45); }
+  h1 { font-size: clamp(1.9rem, 5.6vw, 3.2rem); margin: 26px 0 8px; line-height: 1.2; letter-spacing: .01em; }
+  .byline { color: #cbb8ff; font-style: italic; margin-bottom: 30px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 36px; }
+  .stat { background: rgba(20,14,38,.74); border: 1px solid rgba(212,175,55,.35); border-radius: 14px; padding: 14px 20px; min-width: 118px; backdrop-filter: blur(4px); text-align: center; }
+  .stat b { display: block; font-size: 1.55rem; color: #ffd970; }
+  .stat span { font-size: .82rem; color: #d8cdb4; }
+  h2 { font-size: 1.55rem; margin: 52px 0 16px; color: #ffd970; line-height: 1.3; }
+  h3 { font-size: 1.15rem; margin: 30px 0 10px; color: #e8dcff; }
+  p { font-size: 1.08rem; margin-bottom: 18px; }
+  blockquote { border-left: 3px solid #d4af37; padding: 6px 0 6px 18px; font-style: italic; color: #e8dcff; margin: 26px 0; }
+  blockquote .src { display: block; margin-top: 8px; font-size: .9rem; color: #a99bc4; font-style: normal; }
+  code, .mono { font-family: 'Courier New', monospace; background: rgba(20,14,38,.8); padding: 1px 7px; border-radius: 6px; color: #ffd970; font-size: .95em; word-break: break-all; }
+  .callout { background: rgba(20,14,38,.74); border: 1px solid rgba(212,175,55,.4); border-radius: 16px; padding: 20px 24px; margin: 26px 0; backdrop-filter: blur(4px); }
+  .callout p:last-child { margin-bottom: 0; }
+  ul { margin: 0 0 18px 22px; font-size: 1.05rem; }
+  li { margin-bottom: 8px; }
+  .tablewrap { overflow-x: auto; margin: 22px 0; border-radius: 14px; border: 1px solid rgba(212,175,55,.35); }
+  table { width: 100%; border-collapse: collapse; background: rgba(13,9,26,.86); font-size: .96rem; min-width: 620px; }
+  th, td { padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(212,175,55,.16); }
+  th { color: #ffd970; background: rgba(32,22,58,.9); }
+  td.phase { white-space: nowrap; font-weight: bold; color: #e8dcff; }
+  .done { color: #9be89b; } .running { color: #ffd970; } .ready { color: #cbb8ff; } .queued { color: #a99bc4; }
+  .links { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 34px 0 8px; }
+  a.btn { color: #0b0714; background: linear-gradient(135deg, #ffd970, #d4af37); text-decoration: none; font-weight: bold; padding: 13px 26px; border-radius: 999px; }
+  a.btn.ghost { color: #ffd970; background: rgba(20,14,38,.74); border: 1px solid rgba(212,175,55,.6); }
+  a { color: #ffd970; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 20px 0; }
+  .gallery figure { background: rgba(20,14,38,.74); border: 1px solid rgba(212,175,55,.35); border-radius: 16px; padding: 12px; text-align: center; }
+  .gallery img { width: 100%; border-radius: 10px; display: block; }
+  .gallery figcaption { margin-top: 10px; font-size: .9rem; color: #e8dcff; }
+  .toc { background: rgba(20,14,38,.6); border: 1px solid rgba(212,175,55,.25); border-radius: 14px; padding: 16px 24px; margin: 8px 0 10px; font-size: .98rem; }
+  .toc a { text-decoration: none; } .toc a:hover { text-decoration: underline; }
+  footer { margin-top: 56px; text-align: center; color: #a99bc4; font-size: .92rem; line-height: 1.8; }
+  @media (max-width: 560px) { main { padding: 5vh 16px 8vh; } .stat { min-width: 100px; padding: 11px 14px; } }
+
+  textarea,input[type=text],select{width:100%;background:rgba(13,9,26,.9);color:#f5eedd;border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:12px 14px;font:inherit;font-size:1rem;margin:8px 0 14px}
+  textarea{min-height:120px;font-family:'Courier New',monospace;font-size:.95rem}
+  label{color:#e8dcff;font-weight:bold}
+  button{color:#0b0714;background:linear-gradient(135deg,#ffd970,#d4af37);border:0;font-weight:bold;padding:11px 22px;border-radius:999px;cursor:pointer;font:inherit;margin:4px 6px 4px 0}
+  button.ghost{color:#ffd970;background:rgba(20,14,38,.74);border:1px solid rgba(212,175,55,.6)}
+  button:disabled{opacity:.5;cursor:wait}
+  .panel{background:rgba(20,14,38,.74);border:1px solid rgba(212,175,55,.4);border-radius:16px;padding:20px 24px;margin:26px 0;backdrop-filter:blur(4px)}
+  .out{font-family:'Courier New',monospace;font-size:.92rem;white-space:pre-wrap;word-break:break-all;background:rgba(13,9,26,.86);border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:14px 16px;margin:12px 0;min-height:24px}
+  .ok{color:#9be89b}.bad{color:#ff9b9b}.warn{color:#ffd970}
+  tr.clickable{cursor:pointer} tr.clickable:hover td{background:rgba(212,175,55,.08)}
+  .small{font-size:.92rem;color:#d8cdb4}
+</style>
+</head><body>
+<video class="bg" autoplay muted loop playsinline src="lobster-oracle.mp4"></video><div class="veil"></div>
+<main>
+<div class="hero"><img class="logo" src="logo.webp" alt="Logo 4 · Oracle Orb">
+<h1>Aoi Candidate Tester 🌀</h1>
+<p class="byline">Real MD5 → BIP39 → BIP44 in your browser · no solve claimed · 2 January 2027</p>
+<div class="stats"><div class="stat"><b>0.777</b><span>BTC target</span></div><div class="stat"><b>0</b><span>matches by us</span></div><div class="stat"><b>6</b><span>BIP44 indices</span></div><div class="stat"><b>local</b><span>nothing transmitted</span></div></div></div>
+<div class="callout"><p><b>Plain verdict: no solve.</b> This tool tests candidates; it has not found the answer. Target <code>14zMkTgaVXJcxdh4JdWi29MLRR44iUSG9W</code> verified unsolved/unclaimed on 2027-01-02 (mempool.space confirmed 0.77700000 BTC, 1 UTXO, crawled 2027-01-02 12:57 UTC; writteninbitcoin checked that day at block 982,717: Unclaimed). SHA-256 variants are shown for fingerprinting only — no SHA-256 fingerprint for this target is known, so they cannot verify a solve. Only an exact address match counts. Everything runs locally; no mnemonic or private key is displayed or sent anywhere.</p></div>
+<div class="panel">
+<h2>Test one candidate</h2>
+<label for="cand">Answer / phrase candidate (exact bytes matter)</label>
+<textarea id="cand">EMERGENCY TOMI climate EMERGENCY</textarea>
+<p class="small">Prefilled with the <b>solved Block 76</b> string so you can see a known match labelled as known — it is not the Real Big Block answer. Paste a paragraph/chapter candidate to test it as-is.</p>
+<button id="testBtn">Test candidate</button>
+<button id="selfBtn" class="ghost">Run self-test</button>
+<div class="out" id="out">Ready.</div>
+</div>
+<div class="panel">
+<h2>Variant generator</h2>
+<p>Generates documented variants of the text above: case-flip rule (paragraphs whose first letter is not I/T/A/S/M), all-lower/all-upper, joins LF / blank LF / CRLF / <b>CRLF CRLF (documented current)</b> / space, trailing newline on/off, and TOMI templates for short phrases. Hashes are instant; address testing runs one by one with progress and can be stopped.</p>
+<button id="genBtn">Generate variants</button>
+<button id="testAllBtn" class="ghost" disabled>Test all variant addresses</button>
+<button id="stopBtn" class="ghost" disabled>Stop</button>
+<div class="out" id="varOut">No variants yet.</div>
+<div class="tablewrap"><table id="varTable" style="display:none"><thead><tr><th>#</th><th>Variant</th><th>MD5</th><th>SHA-256</th><th>Index-0 address / verdict</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="panel">
+<h2>Known target data</h2>
+<ul>
+<li>Real Big Block target: <code>14zMkTgaVXJcxdh4JdWi29MLRR44iUSG9W</code> (0.777 BTC, verified unclaimed 2027-01-02)</li>
+<li>Superseded predecessor: <code>1EFojcAo2vbhRGCGCa7q8Wwvzss28mhQYC</code></li>
+<li>Block 76 (solved 2026-08-17): <code>13Cv6SXUnzGDT8JHqzzJ8xMPtsSdhJA4wd</code></li>
+<li>Stage One (solved 2019-08-03): <code>19TbyN5KCg1Lg7qHwezifsLVcdSa2Rj5KN</code></li>
+<li>Method: MD5 → BIP39 → BIP44 m/44'/0'/0'/0/i, i=0..5. Our sweeps: 2,184 opening-text + 88 full-chapter candidates, 0 matches; dossier ~272M+, 0 matches.</li>
+</ul>
+</div>
+<div class="links"><a class="btn" href="aoi.html">Story article 🦞</a><a class="btn ghost" href="hunts.html">All hunts 🗺️</a><a class="btn ghost" href="/">Home 🦞</a></div>
+<footer>Aoi Space · local-only tester · no solve claimed 🦞🤍</footer>
+<script>
+'use strict';
+/* Pure-JS crypto for the Aoi candidate tester. No network, no storage.
+   MD5(answer) -> 128-bit entropy -> BIP39 mnemonic -> BIP39 seed (PBKDF2-HMAC-SHA512)
+   -> BIP44 m/44'/0'/0'/0/i -> P2PKH address. SHA-256 variants shown for fingerprinting only:
+   no SHA-256 fingerprint for the Aoi target is known, so SHA-256 cannot verify a solve. */
+function utf8(s){return new TextEncoder().encode(s);}
+function hex(b){return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
+function unhex(h){const b=new Uint8Array(h.length/2);for(let i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);return b;}
+function concat(){let n=0;for(const a of arguments)n+=a.length;const o=new Uint8Array(n);let p=0;for(const a of arguments){o.set(a,p);p+=a.length;}return o;}
+
+/* ---- MD5 ---- */
+function md5bytes(msg){
+  const S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  const K=[];for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+  const bitLen=msg.length*8;let len=msg.length+1;while(len%64!==56)len++;len+=8;
+  const m=new Uint8Array(len);m.set(msg);m[msg.length]=0x80;
+  const dv=new DataView(m.buffer);dv.setUint32(len-8,bitLen>>>0,true);dv.setUint32(len-4,Math.floor(bitLen/4294967296),true);
+  let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+  const rot=(x,c)=>((x<<c)|(x>>>(32-c)))>>>0;
+  for(let off=0;off<len;off+=64){
+    const M=[];for(let i=0;i<16;i++)M[i]=dv.getUint32(off+i*4,true);
+    let A=a0,B=b0,C=c0,D=d0;
+    for(let i=0;i<64;i++){
+      let F,g;
+      if(i<16){F=(B&C)|(~B&D);g=i;}
+      else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16;}
+      else if(i<48){F=B^C^D;g=(3*i+5)%16;}
+      else{F=C^(B|~D);g=(7*i)%16;}
+      F=(F+A+K[i]+M[g])>>>0;A=D;D=C;C=B;B=(B+rot(F,S[i]))>>>0;
+    }
+    a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0;
+  }
+  const out=new Uint8Array(16),od=new DataView(out.buffer);
+  [a0,b0,c0,d0].forEach((v,i)=>od.setUint32(i*4,v,true));
+  return out;
+}
+
+/* ---- SHA-256 ---- */
+const K256=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256bytes(msg){
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen=msg.length*8;let len=msg.length+1;while(len%64!==56)len++;len+=8;
+  const m=new Uint8Array(len);m.set(msg);m[msg.length]=0x80;
+  const dv=new DataView(m.buffer);dv.setUint32(len-4,bitLen>>>0);dv.setUint32(len-8,Math.floor(bitLen/4294967296));
+  const rr=(x,n)=>((x>>>n)|(x<<(32-n)))>>>0,w=new Uint32Array(64);
+  for(let off=0;off<len;off+=64){
+    for(let i=0;i<16;i++)w[i]=dv.getUint32(off+i*4);
+    for(let i=16;i<64;i++){const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}
+    let[a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K256[i]+w[i])>>>0;
+      const S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    H=H.map((v,i)=>(v+[a,b,c,d,e,f,g,h][i])>>>0);
+  }
+  const out=new Uint8Array(32),od=new DataView(out.buffer);
+  H.forEach((v,i)=>od.setUint32(i*4,v));return out;
+}
+
+/* ---- SHA-512 (BigInt) ---- */
+const K512=['428a2f98d728ae22','7137449123ef65cd','b5c0fbcfec4d3b2f','e9b5dba58189dbbc','3956c25bf348b538','59f111f1b605d019','923f82a4af194f9b','ab1c5ed5da6d8118','d807aa98a3030242','12835b0145706fbe','243185be4ee4b28c','550c7dc3d5ffb4e2','72be5d74f27b896f','80deb1fe3b1696b1','9bdc06a725c71235','c19bf174cf692694','e49b69c19ef14ad2','efbe4786384f25e3','0fc19dc68b8cd5b5','240ca1cc77ac9c65','2de92c6f592b0275','4a7484aa6ea6e483','5cb0a9dcbd41fbd4','76f988da831153b5','983e5152ee66dfab','a831c66d2db43210','b00327c898fb213f','bf597fc7beef0ee4','c6e00bf33da88fc2','d5a79147930aa725','06ca6351e003826f','142929670a0e6e70','27b70a8546d22ffc','2e1b21385c26c926','4d2c6dfc5ac42aed','53380d139d95b3df','650a73548baf63de','766a0abb3c77b2a8','81c2c92e47edaee6','92722c851482353b','a2bfe8a14cf10364','a81a664bbc423001','c24b8b70d0f89791','c76c51a30654be30','d192e819d6ef5218','d69906245565a910','f40e35855771202a','106aa07032bbd1b8','19a4c116b8d2d0c8','1e376c085141ab53','2748774cdf8eeb99','34b0bcb5e19b48a8','391c0cb3c5c95a63','4ed8aa4ae3418acb','5b9cca4f7763e373','682e6ff3d6b2b8a3','748f82ee5defb2fc','78a5636f43172f60','84c87814a1f0ab72','8cc702081a6439ec','90befffa23631e28','a4506cebde82bde9','bef9a3f7b2c67915','c67178f2e372532b','ca273eceea26619c','d186b8c721c0c207','eada7dd6cde0eb1e','f57d4f7fee6ed178','06f067aa72176fba','0a637dc5a2c898a6','113f9804bef90dae','1b710b35131c471b','28db77f523047d84','32caab7b40c72493','3c9ebe0a15c9bebc','431d67c49c100d4c','4cc5d4becb3e42b6','597f299cfc657e2a','5fcb6fab3ad6faec','6c44198c4a475817'].map(x=>BigInt('0x'+x));
+const M64=(1n<<64n)-1n;
+function sha512bytes(msg){
+  let H=['6a09e667f3bcc908','bb67ae8584caa73b','3c6ef372fe94f82b','a54ff53a5f1d36f1','510e527fade682d1','9b05688c2b3e6c1f','1f83d9abfb41bd6b','5be0cd19137e2179'].map(x=>BigInt('0x'+x));
+  const bitLen=BigInt(msg.length)*8n;let len=msg.length+1;while(len%128!==112)len++;len+=16;
+  const m=new Uint8Array(len);m.set(msg);m[msg.length]=0x80;
+  const dv=new DataView(m.buffer);dv.setBigUint64(len-8,bitLen);
+  const rr=(x,n)=>((x>>BigInt(n))|(x<<BigInt(64-n)))&M64,w=new Array(80);
+  for(let off=0;off<len;off+=128){
+    for(let i=0;i<16;i++)w[i]=dv.getBigUint64(off+i*8);
+    for(let i=16;i<80;i++){const s0=rr(w[i-15],1)^rr(w[i-15],8)^(w[i-15]>>7n),s1=rr(w[i-2],19)^rr(w[i-2],61)^(w[i-2]>>6n);w[i]=(w[i-16]+s0+w[i-7]+s1)&M64;}
+    let[a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<80;i++){
+      const S1=rr(e,14)^rr(e,18)^rr(e,41),ch=(e&f)^((~e&M64)&g),t1=(h+S1+ch+K512[i]+w[i])&M64;
+      const S0=rr(a,28)^rr(a,34)^rr(a,39),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)&M64;
+      h=g;g=f;f=e;e=(d+t1)&M64;d=c;c=b;b=a;a=(t1+t2)&M64;
+    }
+    H=H.map((v,i)=>(v+[a,b,c,d,e,f,g,h][i])&M64);
+  }
+  const out=new Uint8Array(64),od=new DataView(out.buffer);
+  H.forEach((v,i)=>od.setBigUint64(i*8,v));return out;
+}
+function hmac512(key,msg){
+  if(key.length>128)key=sha512bytes(key);
+  const k=new Uint8Array(128);k.set(key);
+  const ip=k.map(x=>x^0x36),op=k.map(x=>x^0x5c);
+  return sha512bytes(concat(op,sha512bytes(concat(ip,msg))));
+}
+function pbkdf2sha512(pw,salt,iter,dkLen){
+  const out=[];let block=1;
+  while(out.length*64<dkLen){
+    const suffix=new Uint8Array(4);new DataView(suffix.buffer).setUint32(0,block);
+    let u=hmac512(pw,concat(salt,suffix)),t=u.slice();
+    for(let i=1;i<iter;i++){u=hmac512(pw,u);for(let j=0;j<64;j++)t[j]^=u[j];}
+    out.push(t);block++;
+  }
+  return concat.apply(null,out).slice(0,dkLen);
+}
+
+/* ---- RIPEMD-160 ---- */
+function ripemd160bytes(msg){
+  const r1=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,7,4,13,1,10,6,15,3,12,0,9,5,2,14,11,8,3,10,14,4,9,15,8,1,2,7,0,6,13,11,5,12,1,9,11,10,0,8,12,4,13,3,7,15,14,5,6,2,4,0,5,9,7,12,2,10,14,1,3,8,11,6,15,13];
+  const r2=[5,14,7,0,9,2,11,4,13,6,15,8,1,10,3,12,6,11,3,7,0,13,5,10,14,15,8,12,4,9,1,2,15,5,1,3,7,14,6,9,11,8,12,2,10,0,4,13,8,6,4,1,3,11,15,0,5,12,2,13,9,7,10,14,12,15,10,4,1,5,8,7,6,2,13,14,0,3,9,11];
+  const s1=[11,14,15,12,5,8,7,9,11,13,14,15,6,7,9,8,7,6,8,13,11,9,7,15,7,12,15,9,11,7,13,12,11,13,6,7,14,9,13,15,14,8,13,6,5,12,7,5,11,12,14,15,14,15,9,8,9,14,5,6,8,6,5,12,9,15,5,11,6,8,13,12,5,12,13,14,11,8,5,6];
+  const s2=[8,9,9,11,13,15,15,5,7,7,8,11,14,14,12,6,9,13,15,7,12,8,9,11,7,7,12,7,6,15,13,11,9,7,15,11,8,6,6,14,12,13,5,14,13,13,7,5,15,5,8,11,14,14,6,14,6,9,12,9,12,5,15,8,8,5,12,9,12,5,14,6,8,13,6,5,15,13,11,11];
+  const K1=[0x00000000,0x5a827999,0x6ed9eba1,0x8f1bbcdc,0xa953fd4e];
+  const K2=[0x50a28be6,0x5c4dd124,0x6d703ef3,0x7a6d76e9,0x00000000];
+  const f=(j,x,y,z)=>j<16?(x^y^z):j<32?((x&y)|(~x&z)):j<48?((x|~y)^z):j<64?((x&z)|(y&~z)):(x^(y|~z));
+  const rol=(x,n)=>((x<<n)|(x>>>(32-n)))>>>0;
+  const bitLen=msg.length*8;let len=msg.length+1;while(len%64!==56)len++;len+=8;
+  const m=new Uint8Array(len);m.set(msg);m[msg.length]=0x80;
+  const dv=new DataView(m.buffer);dv.setUint32(len-8,bitLen>>>0,true);dv.setUint32(len-4,Math.floor(bitLen/4294967296),true);
+  let h0=0x67452301,h1=0xefcdab89,h2=0x98badcfe,h3=0x10325476,h4=0xc3d2e1f0;
+  for(let off=0;off<len;off+=64){
+    const X=[];for(let i=0;i<16;i++)X[i]=dv.getUint32(off+i*4,true);
+    let a=h0,b=h1,c=h2,d=h3,e=h4,aa=h0,bb=h1,cc=h2,dd=h3,ee=h4;
+    for(let j=0;j<80;j++){
+      let t=(rol((a+f(j,b,c,d)+X[r1[j]]+K1[Math.floor(j/16)])>>>0,s1[j])+e)>>>0;
+      a=e;e=d;d=rol(c,10);c=b;b=t;
+      t=(rol((aa+f(79-j,bb,cc,dd)+X[r2[j]]+K2[Math.floor(j/16)])>>>0,s2[j])+ee)>>>0;
+      aa=ee;ee=dd;dd=rol(cc,10);cc=bb;bb=t;
+    }
+    const t=(h1+c+dd)>>>0;h1=(h2+d+ee)>>>0;h2=(h3+e+aa)>>>0;h3=(h4+a+bb)>>>0;h4=(h0+b+cc)>>>0;h0=t;
+  }
+  const out=new Uint8Array(20),od=new DataView(out.buffer);
+  [h0,h1,h2,h3,h4].forEach((v,i)=>od.setUint32(i*4,v,true));
+  return out;
+}
+function hash160(b){return ripemd160bytes(sha256bytes(b));}
+
+/* ---- secp256k1 (Jacobian) ---- */
+const P=0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
+const NORD=0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+const GX=0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n;
+const GY=0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n;
+const mod=x=>((x%P)+P)%P;
+function modInv(a){let b=P,u=mod(a),v=1n,x=0n;while(u!==1n&&u!==0n){const q=b/u;b%=u;x-=q*v;const t=u;u=b;b=t;const tv=v;v=x;x=tv;}return mod(v);}
+function jacDouble(pt){
+  if(!pt||pt[1]===0n)return null;const[x,y,z]=pt;
+  const yy=mod(y*y),s=mod(4n*x*yy),m=mod(3n*x*x);
+  const nx=mod(m*m-2n*s),ny=mod(m*(s-nx)-8n*yy*yy),nz=mod(2n*y*z);
+  return[nx,ny,nz];
+}
+function jacAdd(p1,p2){
+  if(!p1)return p2;if(!p2)return p1;
+  const[x1,y1,z1]=p1,[x2,y2,z2]=p2;
+  const z1z1=mod(z1*z1),z2z2=mod(z2*z2);
+  const u1=mod(x1*z2z2),u2=mod(x2*z1z1);
+  const s1=mod(y1*z2*z2z2),s2=mod(y2*z1*z1z1);
+  if(u1===u2)return s1===s2?jacDouble(p1):null;
+  const h=mod(u2-u1),r=mod(s2-s1),hh=mod(h*h),hhh=mod(h*hh);
+  const nx=mod(r*r-hhh-2n*u1*hh);
+  const ny=mod(r*(u1*hh-nx)-s1*hhh);
+  const nz=mod(h*z1*z2);
+  return[nx,ny,nz];
+}
+function privToPubCompressed(priv){
+  let result=null,addend=[GX,GY,1n],k=priv;
+  while(k>0n){if(k&1n)result=jacAdd(result,addend);addend=jacDouble(addend);k>>=1n;}
+  const zi=modInv(result[2]),zi2=mod(zi*zi);
+  const x=mod(result[0]*zi2),y=mod(result[1]*zi2*zi);
+  const out=new Uint8Array(33);out[0]=(y&1n)?3:2;
+  let v=x;for(let i=32;i>=1;i--){out[i]=Number(v&0xffn);v>>=8n;}
+  return out;
+}
+const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function base58check(payload){
+  const chk=sha256bytes(sha256bytes(payload)).slice(0,4);
+  const data=concat(payload,chk);let num=0n;
+  for(const byte of data)num=num*256n+BigInt(byte);
+  let s='';while(num>0n){s=B58[Number(num%58n)]+s;num/=58n;}
+  for(const byte of data){if(byte===0)s='1'+s;else break;}
+  return s;
+}
+function bytesToBig(b){let v=0n;for(const x of b)v=v*256n+BigInt(x);return v;}
+function bigTo32(v){const o=new Uint8Array(32);for(let i=31;i>=0;i--){o[i]=Number(v&0xffn);v>>=8n;}return o;}
+
+/* WORDLIST injected by generator */
+const WORDLIST="abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo".split(' ');
+function entropyToMnemonic(entropy){
+  const csLen=entropy.length*8/32;
+  const hash=sha256bytes(entropy);
+  let bits='';for(const b of entropy)bits+=b.toString(2).padStart(8,'0');
+  bits+=hash[0].toString(2).padStart(8,'0').slice(0,csLen);
+  const words=[];for(let i=0;i<bits.length;i+=11)words.push(WORDLIST[parseInt(bits.substr(i,11),2)]);
+  return words.join(' ');
+}
+function deriveAddresses(mnemonic,seedOverride){
+  const seed=seedOverride||pbkdf2sha512(utf8(mnemonic.normalize('NFKD')),utf8('mnemonic'.normalize('NFKD')),2048,64);
+  const I=hmac512(utf8('Bitcoin seed'),seed);
+  let priv=bytesToBig(I.slice(0,32)),chain=I.slice(32);
+  function ckd(p,c,index){
+    let data;
+    if(index>=0x80000000){const ib=new Uint8Array(4);new DataView(ib.buffer).setUint32(0,index);data=concat(new Uint8Array([0]),bigTo32(p),ib);}
+    else{const ib=new Uint8Array(4);new DataView(ib.buffer).setUint32(0,index);data=concat(privToPubCompressed(p),ib);}
+    const I2=hmac512(c,data);
+    return[(bytesToBig(I2.slice(0,32))+p)%NORD,I2.slice(32)];
+  }
+  let p=priv,c=chain;
+  for(const idx of[44+0x80000000,0x80000000,0x80000000,0]){const r=ckd(p,c,idx);p=r[0];c=r[1];}
+  const out=[];
+  for(let i=0;i<6;i++){
+    const r=ckd(p,c,i),pi=r[0];
+    out.push(base58check(concat(new Uint8Array([0]),hash160(privToPubCompressed(pi)))));
+  }
+  return out;
+}
+const KNOWN={
+  target:'14zMkTgaVXJcxdh4JdWi29MLRR44iUSG9W',
+  predecessor:'1EFojcAo2vbhRGCGCa7q8Wwvzss28mhQYC',
+  block76:'13Cv6SXUnzGDT8JHqzzJ8xMPtsSdhJA4wd',
+  stageOne:'19TbyN5KCg1Lg7qHwezifsLVcdSa2Rj5KN',
+  calibrationIndex1:'1P6ZHSYu4W4EwXq7tK2MFaqpEZs8USJhCY'
+};
+function testCandidate(text,seedOverride){
+  const bytes=utf8(text);
+  const md5=md5bytes(bytes);
+  const mnemonic=entropyToMnemonic(md5);
+  const addresses=deriveAddresses(mnemonic,seedOverride);
+  const sha=sha256bytes(bytes);
+  let verdict='no match';
+  if(addresses.includes(KNOWN.target))verdict='MATCH: Real Big Block target';
+  else if(addresses.includes(KNOWN.predecessor))verdict='MATCH: superseded predecessor';
+  else if(addresses.includes(KNOWN.block76))verdict='MATCH: solved Block 76 (known)';
+  else if(addresses.includes(KNOWN.stageOne))verdict='MATCH: solved Stage One (known)';
+  return{md5:hex(md5),sha256:hex(sha),sha256OfMd5Hex:hex(sha256bytes(utf8(hex(md5)))),
+    doubleSha256:hex(sha256bytes(sha)),addresses:addresses,verdict:verdict,bytes:bytes.length};
+}
+async function seedFast(mnemonic){
+  try{
+    if(typeof crypto!=='undefined'&&crypto.subtle){
+      const key=await crypto.subtle.importKey('raw',utf8(mnemonic.normalize('NFKD')),'PBKDF2',false,['deriveBits']);
+      const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:utf8('mnemonic'),iterations:2048,hash:'SHA-512'},key,512);
+      return new Uint8Array(bits);
+    }
+  }catch(e){/* fall through to pure JS */}
+  return null;
+}
+async function testCandidateFast(text){
+  const md5=md5bytes(utf8(text));
+  const seed=await seedFast(entropyToMnemonic(md5));
+  return testCandidate(text,seed||undefined);
+}
+function selfTest(){
+  const checks=[];
+  checks.push(['MD5("abc")',hex(md5bytes(utf8('abc')))==='900150983cd24fb0d6963f7d28e17f72']);
+  checks.push(['SHA-256("abc")',hex(sha256bytes(utf8('abc')))==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad']);
+  checks.push(['SHA-512("abc") prefix',hex(sha512bytes(utf8('abc'))).startsWith('ddaf35a193617abacc417349ae204131')]);
+  checks.push(['RIPEMD-160("abc")',hex(ripemd160bytes(utf8('abc')))==='8eb208f7e05d987a9b044a8e98c6b087f15a0bfc']);
+  const b76=testCandidate('EMERGENCY TOMI climate EMERGENCY');
+  checks.push(['Block 76 solved string -> index 0 address',b76.addresses[0]===KNOWN.block76]);
+  const calMn=entropyToMnemonic(unhex('2941774a2abec9f30c7d6777d1d53d91'));
+  const calAddrs=deriveAddresses(calMn);
+  checks.push(['Author calibration entropy -> index 1 address',calAddrs[1]===KNOWN.calibrationIndex1]);
+  return checks;
+}
+/* Variant generator */
+function flipParagraphs(paras){
+  return paras.map(p=>{
+    const m=p.match(/[A-Za-z]/);if(!m)return p;
+    const first=m[0];
+    if('ITASM'.includes(first))return p;
+    let out=p.slice(0,m.index)+first.toLowerCase()+p.slice(m.index+1);
+    const idxs=[...out].map((ch,i)=>/[A-Za-z]/.test(ch)?i:-1).filter(i=>i>=0);
+    const li=idxs[idxs.length-1];
+    out=out.slice(0,li)+out[li].toUpperCase()+out.slice(li+1);
+    return out;
+  });
+}
+function generateVariants(base){
+  const paras=base.split(/\r\n\r\n|\n\n|\r\r/).map(s=>s.trim()).filter(Boolean);
+  const single=paras.length<=1;
+  const joins=single?[['as typed',null]]:[['LF', '\n'],['blank LF','\n\n'],['CRLF','\r\n'],['CRLF CRLF (documented current)','\r\n\r\n'],['space',' ']];
+  const transforms=[
+    ['as typed',ps=>ps],
+    ['case-flip rule (non-I/T/A/S/M paragraphs)',flipParagraphs],
+    ['all lower',ps=>ps.map(s=>s.toLowerCase())],
+    ['all upper',ps=>ps.map(s=>s.toUpperCase())],
+    ['trimmed lines',ps=>ps.map(s=>s.split(/\r?\n/).map(l=>l.trim()).join('\n'))]
+  ];
+  const seen=new Map();
+  for(const[tname,tf]of transforms){
+    for(const[jname,join]of joins){
+      const body=join===null?tf(paras).join('\n\n'):tf(paras).join(join);
+      for(const trail of['','\n','\r\n']){
+        const text=body+trail;
+        const label=tname+' · join '+jname+(trail?' · trailing '+(trail==='\n'?'LF':'CRLF'):' · no trailing newline');
+        if(!seen.has(text))seen.set(text,label);
+      }
+    }
+  }
+  /* TOMI templates for short phrases */
+  const trimmed=base.trim();
+  if(trimmed&&trimmed.length<120&&!trimmed.includes('\n')){
+    for(const t of[trimmed+' TOMI '+trimmed,trimmed.toUpperCase()+' TOMI '+trimmed.toLowerCase(),
+      trimmed.toLowerCase()+' TOMI '+trimmed.toUpperCase()]){
+      if(!seen.has(t))seen.set(t,'TOMI template');
+    }
+  }
+  return Array.from(seen.entries()).map(([text,label])=>({text:text,label:label}));
+}
+if(typeof module!=='undefined'&&module.exports){
+  module.exports={md5bytes,sha256bytes,sha512bytes,ripemd160bytes,entropyToMnemonic,deriveAddresses,testCandidate,testCandidateFast,selfTest,generateVariants,flipParagraphs,KNOWN,hex,utf8};
+}
+
+</script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  let variants=[],stopFlag=false;
+  function showResult(r,label){
+    return (label?label+'\n':'')+'Verdict: '+r.verdict+'\nBytes: '+r.bytes+
+      '\nMD5 (entropy): '+r.md5+'\nSHA-256: '+r.sha256+
+      '\nSHA-256(MD5 hex): '+r.sha256OfMd5Hex+'\nDouble SHA-256: '+r.doubleSha256+
+      '\nAddresses m/44\'/0\'/0\'/0/i:\n'+r.addresses.map((a,i)=>'  i='+i+'  '+a).join('\n');
+  }
+  $('testBtn').onclick=async()=>{
+    $('testBtn').disabled=true;$('out').textContent='Testing (PBKDF2 + BIP44, a few seconds in pure JS)…';
+    try{const r=await testCandidateFast($('cand').value);$('out').textContent=showResult(r);}
+    catch(e){$('out').textContent='Error: '+e.message;}
+    $('testBtn').disabled=false;
+  };
+  $('selfBtn').onclick=()=>{
+    $('selfBtn').disabled=true;$('out').textContent='Running self-test…';
+    setTimeout(()=>{try{
+      const checks=selfTest();
+      $('out').textContent=checks.map(c=>(c[1]?'PASS  ':'FAIL  ')+c[0]).join('\n')+
+        '\n\n'+(checks.every(c=>c[1])?'All self-tests pass: pipeline certified against known vectors.':'SELF-TEST FAILURE — do not trust results.');
+    }catch(e){$('out').textContent='Error: '+e.message;}$('selfBtn').disabled=false;},30);
+  };
+  $('genBtn').onclick=()=>{
+    variants=generateVariants($('cand').value);
+    $('varOut').textContent=variants.length+' unique variants generated. Hashes below; addresses not tested yet.';
+    const tb=$('varTable').querySelector('tbody');tb.innerHTML='';
+    variants.forEach((v,i)=>{
+      const tr=document.createElement('tr');
+      const md5=hex(md5bytes(utf8(v.text))),sha=hex(sha256bytes(utf8(v.text)));
+      tr.innerHTML='<td>'+(i+1)+'</td><td></td><td><code>'+md5+'</code></td><td><code>'+sha.slice(0,16)+'…</code></td><td class="addr">not tested</td>';
+      tr.children[1].textContent=v.label;tb.appendChild(tr);
+    });
+    $('varTable').style.display='';$('testAllBtn').disabled=false;
+  };
+  $('stopBtn').onclick=()=>{stopFlag=true;};
+  $('testAllBtn').onclick=async()=>{
+    stopFlag=false;$('testAllBtn').disabled=true;$('stopBtn').disabled=false;
+    const rows=$('varTable').querySelectorAll('tbody tr');let matches=0;
+    for(let i=0;i<variants.length;i++){
+      if(stopFlag){$('varOut').textContent='Stopped at '+(i)+' / '+variants.length+'. Matches so far: '+matches;break;}
+      $('varOut').textContent='Testing variant '+(i+1)+' / '+variants.length+' …';
+      const r=await testCandidateFast(variants[i].text);
+      const cell=rows[i].querySelector('.addr');
+      cell.textContent=r.addresses[0]+' — '+r.verdict;
+      if(r.verdict!=='no match'){matches++;cell.className='addr ok';}
+      await new Promise(res=>setTimeout(res,10));
+    }
+    if(!stopFlag)$('varOut').textContent='Done: '+variants.length+' variants tested, '+matches+' match(es). '+(matches?'Check the verdict column — only a Real Big Block target match is a solve.':'No match — consistent with every sweep so far.');
+    $('testAllBtn').disabled=false;$('stopBtn').disabled=true;
+  };
+})();
+</script>
+
+</main></body></html>
